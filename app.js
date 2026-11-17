@@ -268,7 +268,7 @@ function syncCaseRoute() {
   }
   if (activeKey === key) return; // popstate and hashchange can both fire for one navigation.
   const stateMatches = history.state?.case === key;
-  const state = stateMatches ? history.state : { case: key, direct: false };
+  const state = stateMatches ? history.state : { case: key, direct: true };
   if (!stateMatches) history.replaceState(state, '', location.href);
   const previousOpener = activeKey ? opener : null;
   const previousScroll = savedScroll;
