@@ -257,10 +257,27 @@ function closeCase() {
 }
 
 document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', event => openCase(button.dataset.project, button, true, null, pickSource(button, event))));
-window.addEventListener('popstate', event => {
-  if (event.state?.case && projects[event.state.case]) openCase(event.state.case, null, false, event.state.cover);
-  else returnToOverview();
-});
+function caseKeyFromHash() {
+  return location.hash.match(/^#work-(children|soap|honey|perfume|ring|salt)$/)?.[1];
+}
+function syncCaseRoute() {
+  const key = caseKeyFromHash();
+  if (!key) {
+    if (activeKey) returnToOverview(false);
+    return;
+  }
+  if (activeKey === key) return; // popstate and hashchange can both fire for one navigation.
+  const stateMatches = history.state?.case === key;
+  const state = stateMatches ? history.state : { case: key, direct: false };
+  if (!stateMatches) history.replaceState(state, '', location.href);
+  const previousOpener = activeKey ? opener : null;
+  const previousScroll = savedScroll;
+  if (activeKey) returnToOverview(false);
+  openCase(key, null, false, state.cover);
+  if (previousOpener) { opener = previousOpener; savedScroll = previousScroll; }
+}
+window.addEventListener('popstate', syncCaseRoute);
+window.addEventListener('hashchange', syncCaseRoute);
 document.querySelectorAll('.header a, .dock a').forEach(link => link.addEventListener('click', event => {
   if (link.matches('.identity')) {
     event.preventDefault();
@@ -279,7 +296,7 @@ document.querySelectorAll('.header a, .dock a').forEach(link => link.addEventLis
 window.addEventListener('keydown', event => { if (event.key === 'Escape' && activeKey) closeCase(); });
 
 // A shared or reloaded case URL should open the case directly.
-const initialKey = location.hash.match(/^#work-(children|soap|honey|perfume|ring|salt)$/)?.[1];
+const initialKey = caseKeyFromHash();
 if (initialKey) {
   history.replaceState({ case: initialKey, direct: true }, '', location.href);
   openCase(initialKey, null, false);
