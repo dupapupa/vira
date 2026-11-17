@@ -157,7 +157,7 @@ function renderCase(key, selectedCover) {
   const visual = project.videoId
     ? `<div class="case-video ${key}"><img src="${project.poster}" alt="Кадр з відео ${project.title}" loading="eager" fetchpriority="high"><button class="play-video" type="button" aria-label="Відтворити відео ${project.title}"><svg class="play-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 15.5 33 24 20 32.5Z"/></svg></button></div>`
     : `<img class="case-cover" src="${images[0][0]}" alt="${images[0][1]}" loading="eager" fetchpriority="high">`;
-  const sequence = images ? `<div class="case-sequence">${(project.videoId ? images : images.slice(1)).map(([src, alt]) => `<figure><img src="${src}" alt="${alt}" loading="lazy"><figcaption>${alt}</figcaption></figure>`).join('')}</div>` : '';
+  const sequence = images ? `<div class="case-sequence">${(project.videoId ? images : images.slice(1)).map(([src, alt]) => `<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`).join('')}</div>` : '';
   const keys = ['children', 'honey', 'perfume', 'soap', 'ring', 'salt'];
   const currentIndex = keys.indexOf(key);
   const nextKeys = [1, 2, 3].map(offset => keys[(currentIndex + offset) % keys.length]);
