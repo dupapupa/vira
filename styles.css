@@ -385,7 +385,7 @@ body.case-open .dock{display:none}
 
 /* The additional work and collection share a row at the existing work height. */
 @media (min-width:1024px){
- .project-grid{grid-template-rows:clamp(380px,48vh,460px) clamp(280px,36vh,340px) clamp(280px,36vh,340px)}
+ .project-grid{grid-template-rows:var(--portrait-card-height) clamp(280px,36vh,340px) clamp(280px,36vh,340px)}
  .project.salt{grid-column:1 / span 6;grid-row:3}
  .project.collection{grid-column:7 / span 6;grid-row:3}
 }
@@ -473,6 +473,7 @@ body.case-open .dock-back{opacity:1;transform:translateX(0) scale(1);visibility:
 .about .tools > p:first-child{border-top:0}
 @media(min-width:1024px){.about .tools p:first-child{padding-top:0}}
 
+:root{--portrait-card-height:clamp(380px,48vh,460px)}
 .featured-projects{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
@@ -481,16 +482,18 @@ body.case-open .dock-back{opacity:1;transform:translateX(0) scale(1);visibility:
  margin-bottom:clamp(18px,1.5vw,24px);
 }
 .featured-projects .project{grid-column:span 2;aspect-ratio:16/9}
-.featured-projects .project:is(.ugc,.ugc2){grid-column:span 1;aspect-ratio:9/16}
+.featured-projects .project:is(.ugc,.ugc2){grid-column:span 1;aspect-ratio:auto;height:var(--portrait-card-height)}
 .featured-projects .video-cover{background:#171816}
 .case-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .case-video:is(.ugc,.ugc2){--video-aspect:.5625;aspect-ratio:9/16}
 @media(max-width:1023px){
  .featured-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;margin-bottom:28px}
- .featured-projects .project,.featured-projects .project:is(.ugc,.ugc2){aspect-ratio:auto}
+ .featured-projects .project,.featured-projects .project:is(.ugc,.ugc2){aspect-ratio:auto;height:auto}
  .featured-projects .project.video .video-cover{aspect-ratio:16/9}
- .featured-projects .project:is(.ugc,.ugc2) .video-cover{aspect-ratio:9/16}
+ .featured-projects .project:is(.ugc,.ugc2) .video-cover{aspect-ratio:4/5}
 }
 @media(max-width:599px){
  .featured-projects{gap:26px 12px;margin-bottom:26px}
 }
+
+.featured-projects .project:is(.ugc,.ugc2) :is(.video-cover > img,.video-preview video){object-fit:cover;object-position:50% 50%}
