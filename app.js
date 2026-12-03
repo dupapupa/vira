@@ -1,8 +1,8 @@
 const projects = {
   ad: { title: 'Мармеладки', type: 'Відео', videoId: 'vcEyVGktaRg', poster: 'assets/new/ad.jpg', preview: 'assets/new/ad.mp4' },
   cartoon1: { title: 'Мультфільм', type: 'Відео', videoId: 'LHlc2rBCS2k', poster: 'assets/new/cartoon1.jpg', preview: 'assets/new/cartoon1.mp4' },
-  ugc: { title: 'UGC-ролик', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4' },
-  ugc2: { title: 'UGC-ролик', type: 'Відео', videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc2.jpg', preview: 'assets/new/ugc2.mp4' },
+  ugc: { title: 'UGC-ролик', type: 'Відео', videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4' },
+  ugc2: { title: 'UGC-ролик', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc2.jpg', preview: 'assets/new/ugc2.mp4' },
   cartoon2: { title: 'Мультфільм', type: 'Відео', videoId: 'c4tm1awNhh0', poster: 'assets/new/cartoon2.jpg', preview: 'assets/new/cartoon2.mp4' },
   children: {
     title: 'Дитячий одяг', type: 'Фотосерія',
