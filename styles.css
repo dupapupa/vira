@@ -440,7 +440,7 @@ body.case-open .dock{display:none}
 @media(max-width:1023px){.case-intro h1{margin-bottom:10px}.case-type + p{margin-top:16px}}
 @media(min-width:1024px){
  .case-opening:has(> .case-video){padding-top:48px}
- .case-opening:has(> .case-video:is(.honey,.perfume,.salt)){
+ .case-opening:has(> .case-video:is(.honey,.perfume,.salt,.ugc,.ugc2)){
   --narrow-video-aspect:.5625;
   grid-template-columns:minmax(0,min(100%,calc(var(--opening-media-height) * var(--narrow-video-aspect)))) minmax(0,620px);
   gap:clamp(40px,5vw,72px)
@@ -475,31 +475,21 @@ body.case-open .dock-back{opacity:1;transform:translateX(0) scale(1);visibility:
 
 .featured-projects{
  display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:start;
  gap:clamp(18px,1.5vw,24px);
  margin-bottom:clamp(18px,1.5vw,24px);
 }
-.featured-projects .project{aspect-ratio:16/9}
+.featured-projects .project{grid-column:span 2;aspect-ratio:16/9}
+.featured-projects .project:is(.ugc,.ugc2){grid-column:span 1;aspect-ratio:9/16}
 .featured-projects .video-cover{background:#171816}
 .case-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.case-video-pair{
- --pair-gap:clamp(12px,1.5vw,22px);
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- align-items:start;
- gap:var(--pair-gap);
- width:min(100%,calc(var(--opening-media-height) * 1.125 + var(--pair-gap)));
-}
-.case-video.ugc{--video-aspect:.5625;aspect-ratio:9/16;width:100%}
-@media(min-width:1024px){
- .case-opening:has(> .case-video-pair){padding-top:48px}
-}
+.case-video:is(.ugc,.ugc2){--video-aspect:.5625;aspect-ratio:9/16}
 @media(max-width:1023px){
- .featured-projects{gap:28px 16px;margin-bottom:28px}
- .featured-projects .project{aspect-ratio:auto}
+ .featured-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;margin-bottom:28px}
+ .featured-projects .project,.featured-projects .project:is(.ugc,.ugc2){aspect-ratio:auto}
  .featured-projects .project.video .video-cover{aspect-ratio:16/9}
- .case-video-pair{order:1;align-self:center}
- .case-opening .case-video-pair .case-video{width:100%}
+ .featured-projects .project:is(.ugc,.ugc2) .video-cover{aspect-ratio:9/16}
 }
 @media(max-width:599px){
  .featured-projects{gap:26px 12px;margin-bottom:26px}

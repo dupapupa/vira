@@ -1,11 +1,9 @@
 const projects = {
-  cartoon1: { title: 'Мультфільм 1', type: 'Відео', videoId: 'LHlc2rBCS2k', poster: 'assets/new/cartoon1.jpg', preview: 'assets/new/cartoon1.mp4' },
-  cartoon2: { title: 'Мультфільм 2', type: 'Відео', videoId: 'c4tm1awNhh0', poster: 'assets/new/cartoon2.jpg', preview: 'assets/new/cartoon2.mp4' },
-  ad: { title: 'Рекламний ролик', type: 'Відео', videoId: 'vcEyVGktaRg', poster: 'assets/new/ad.jpg', preview: 'assets/new/ad.mp4' },
-  ugc: {
-    title: 'UGC-ролики', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4',
-    secondVideo: { videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc2.jpg' }
-  },
+  ad: { title: 'Мармеладки', type: 'Відео', videoId: 'vcEyVGktaRg', poster: 'assets/new/ad.jpg', preview: 'assets/new/ad.mp4' },
+  cartoon1: { title: 'Мультфільм', type: 'Відео', videoId: 'LHlc2rBCS2k', poster: 'assets/new/cartoon1.jpg', preview: 'assets/new/cartoon1.mp4' },
+  ugc: { title: 'UGC-ролик', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4' },
+  ugc2: { title: 'UGC-ролик', type: 'Відео', videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc2.jpg', preview: 'assets/new/ugc2.mp4' },
+  cartoon2: { title: 'Мультфільм', type: 'Відео', videoId: 'c4tm1awNhh0', poster: 'assets/new/cartoon2.jpg', preview: 'assets/new/cartoon2.mp4' },
   children: {
     title: 'Дитячий одяг', type: 'Фотосерія',
     description: 'Реальний одяг бренду, локації та світло створені AI. Серія замінює дорогу студійну й виїзну зйомку.',
@@ -68,7 +66,6 @@ let activeKey = null;
 let savedScroll = 0;
 let opener = null;
 let transition = null;
-let disposeCaseVideoPlayers = null;
 const previewEligibility = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
 let activePreview = null, youtubeApiPromise = null;
 const previewCache = new Map();
@@ -170,103 +167,6 @@ function mountVideoEmbed(container, videoId, title) {
   container.append(frame);
 }
 
-function prepareCaseVideos(project) {
-  if (!project.secondVideo) {
-    const button = casePage.querySelector('.play-video');
-    button.addEventListener('click', () => {
-      const container = button.parentElement;
-      container.replaceChildren();
-      mountVideoEmbed(container, project.videoId, project.title);
-    });
-    return;
-  }
-
-  const videos = [project, project.secondVideo];
-  const records = [...casePage.querySelectorAll('.case-video')].map((container, index) => ({
-    container,
-    button: container.querySelector('.play-video'),
-    videoId: videos[index].videoId,
-    title: `${project.title} ${index + 1}`
-  }));
-  const resetFallback = record => {
-    record.container.querySelector('iframe')?.remove();
-    record.button.style.visibility = '';
-    record.poster.style.visibility = '';
-  };
-  const pauseOthers = current => {
-    records.forEach(record => {
-      if (record === current) return;
-      if (record.ready) record.player.pauseVideo();
-      else if (!record.player) resetFallback(record);
-    });
-  };
-  let requested = null;
-  const playFallback = record => {
-    if (!record.container.isConnected || requested !== record) return;
-    pauseOthers(record);
-    record.button.style.visibility = 'hidden';
-    record.poster.style.visibility = 'hidden';
-    mountVideoEmbed(record.container, record.videoId, record.title);
-  };
-  const playPrepared = record => {
-    pauseOthers(record);
-    record.poster.style.visibility = 'hidden';
-    record.button.style.visibility = 'hidden';
-    const frame = record.player.getIframe();
-    frame.style.visibility = '';
-    frame.tabIndex = 0;
-    frame.focus({ preventScroll: true });
-    record.player.playVideo();
-  };
-
-  records.forEach(record => {
-    record.poster = record.container.querySelector('img');
-    record.button.addEventListener('click', () => {
-      requested = record;
-      if (record.failed) playFallback(record);
-      else if (record.ready) playPrepared(record);
-    });
-  });
-  const fail = record => {
-    record.failed = true;
-    record.ready = false;
-    record.player?.destroy();
-    record.player = null;
-    playFallback(record);
-  };
-  loadYouTubeApi().then(api => {
-    records.forEach(record => {
-      if (!record.container.isConnected) return;
-      const mount = document.createElement('span');
-      record.container.prepend(mount);
-      record.player = new api.Player(mount, {
-        videoId: record.videoId,
-        playerVars: { playsinline: 1, origin: location.origin },
-        events: {
-          onReady(event) {
-            if (!record.container.isConnected) { event.target.destroy(); return; }
-            record.ready = true;
-            const frame = event.target.getIframe();
-            frame.title = `Відео: ${record.title}`;
-            frame.tabIndex = -1;
-            frame.style.visibility = 'hidden';
-            if (requested === record) playPrepared(record);
-          },
-          onStateChange(event) {
-            if (!record.container.isConnected || event.data !== api.PlayerState.PLAYING) return;
-            requested = record;
-            pauseOthers(record);
-          },
-          onError() { fail(record); }
-        }
-      });
-      const frame = record.player.getIframe();
-      if (frame) frame.style.visibility = 'hidden';
-    });
-  }).catch(() => records.forEach(fail));
-  disposeCaseVideoPlayers = () => records.forEach(record => record.player?.destroy());
-}
-
 function renderCase(key, selectedCover) {
   const project = projects[key];
   const images = project.images ? [...project.images] : null;
@@ -275,7 +175,7 @@ function renderCase(key, selectedCover) {
     if (selected > 0) images.unshift(...images.splice(selected, 1));
   }
   const visual = project.videoId
-    ? (project.secondVideo ? `<div class="case-video-pair">${caseVideoMarkup(key, project.poster, `${project.title} 1`)}${caseVideoMarkup(key, project.secondVideo.poster, `${project.title} 2`)}</div>` : caseVideoMarkup(key, project.poster, project.title))
+    ? caseVideoMarkup(key, project.poster, project.title)
     : `<img class="case-cover" src="${images[0][0]}" alt="${images[0][1]}" loading="eager" fetchpriority="high">`;
   const sequence = images ? `<div class="case-sequence">${(project.videoId ? images : images.slice(1)).map(([src, alt]) => `<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`).join('')}</div>` : '';
   const currentIndex = projectKeys.indexOf(key);
@@ -287,7 +187,12 @@ function renderCase(key, selectedCover) {
   }).join('');
   casePage.innerHTML = `<div class="case-opening">${visual}<div class="case-intro"><h1>${project.title}</h1><span class="case-type">${project.type}</span>${project.description ? `<p>${project.description}</p>` : ''}</div></div>${sequence}<section class="case-end" aria-labelledby="related-title"><h2 id="related-title">Ще роботи</h2><div class="related-grid">${related}</div></section>`;
   sizeVideoPosters();
-  if (project.videoId) prepareCaseVideos(project);
+  const play = casePage.querySelector('.play-video');
+  if (play) play.addEventListener('click', () => {
+    const container = play.parentElement;
+    container.replaceChildren();
+    mountVideoEmbed(container, project.videoId, project.title);
+  });
   casePage.querySelectorAll('[data-related]').forEach(relatedButton => relatedButton.addEventListener('click', () => {
     const nextKey = relatedButton.dataset.related;
     const direct = Boolean(history.state?.direct);
@@ -353,8 +258,6 @@ function returnToOverview(animate = true) {
     animateBetween({ getBoundingClientRect: () => sourceRect }, target, targetImage.src, true);
   }
   opener.focus({ preventScroll: true });
-  disposeCaseVideoPlayers?.();
-  disposeCaseVideoPlayers = null;
   casePage.replaceChildren(); // Remove any YouTube iframe so playback cannot continue after exit.
   activeKey = null;
   schedulePreviewWarmup();
@@ -483,7 +386,7 @@ function discardPreview(record) {
 function fitPreview(viewport, iframe, projectKey) {
   const box = viewport.getBoundingClientRect();
   if (!box.width || !box.height) return;
-  const aspect = { honey: 4 / 5, perfume: 9 / 16, ugc: 9 / 16 }[projectKey] ?? 16 / 9;
+  const aspect = { honey: 4 / 5, perfume: 9 / 16, ugc: 9 / 16, ugc2: 9 / 16 }[projectKey] ?? 16 / 9;
   const videoHeight = Math.max(200, box.height, box.width / aspect) * 1.01;
   const videoWidth = Math.max(200, videoHeight * 16 / 9);
   Object.assign(iframe.style, { position:'absolute', width:`${videoWidth}px`, height:`${videoHeight}px`, left:'50%', top:'50%', transform:'translate(-50%, -50%)', border:'0', pointerEvents:'none' });
