@@ -1,4 +1,11 @@
 const projects = {
+  cartoon1: { title: 'Мультфільм 1', type: 'Відео', videoId: 'LHlc2rBCS2k', poster: 'assets/new/cartoon1.jpg', preview: 'assets/new/cartoon1.mp4' },
+  cartoon2: { title: 'Мультфільм 2', type: 'Відео', videoId: 'c4tm1awNhh0', poster: 'assets/new/cartoon2.jpg', preview: 'assets/new/cartoon2.mp4' },
+  ad: { title: 'Рекламний ролик', type: 'Відео', videoId: 'vcEyVGktaRg', poster: 'assets/new/ad.jpg', preview: 'assets/new/ad.mp4' },
+  ugc: {
+    title: 'UGC-ролики', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4',
+    secondVideo: { videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc2.jpg' }
+  },
   children: {
     title: 'Дитячий одяг', type: 'Фотосерія',
     description: 'Реальний одяг бренду, локації та світло створені AI. Серія замінює дорогу студійну й виїзну зйомку.',
@@ -21,11 +28,11 @@ const projects = {
   },
   honey: { title: 'Мед', type: 'Відео', url: 'https://www.youtube.com/shorts/NQm1UjOMLPU', videoId: 'NQm1UjOMLPU', poster: 'assets/video/honey.jpg' },
   perfume: { title: 'Парфуми', type: 'Відео', url: 'https://www.youtube.com/shorts/EY9Uh9TL-yc', videoId: 'EY9Uh9TL-yc', poster: 'assets/video/perfume.jpg' },
-  ring: { title: 'Каблучка', type: 'Відео', url: 'https://www.youtube.com/watch?v=LicrXfWqsl0', videoId: 'LicrXfWqsl0', poster: 'assets/video/ring.jpg' },
+  ring: { title: 'Каблучка', type: 'Відео', url: 'https://www.youtube.com/watch?v=LicrXfWqsl0', videoId: 'LicrXfWqsl0', poster: 'assets/video/ring.jpg', preview: 'assets/video/ring-preview.mp4' },
   salt: {
     title: 'Сіль для ванни', type: 'Відео та фото',
     description: 'Відео та фото солі для ванни з лаймом у теплому світлі.',
-    videoId: '2vBP3x2Ds3k', poster: 'assets/salt/frame-0.jpg',
+    videoId: '2vBP3x2Ds3k', poster: 'assets/salt/frame-0.jpg', preview: 'assets/salt/preview.mp4',
     images: [
       ['assets/salt/hero.jpg', 'Сіль для ванни поруч із лаймом'],
       ['assets/salt/close.jpg', 'Сіль для ванни крупним планом'],
@@ -35,6 +42,7 @@ const projects = {
     ]
   }
 };
+const projectKeys = [...document.querySelectorAll('[data-project]')].map(button => button.dataset.project);
 const overview = document.querySelector('#overview');
 const casePage = document.querySelector('#case');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,6 +68,7 @@ let activeKey = null;
 let savedScroll = 0;
 let opener = null;
 let transition = null;
+let disposeCaseVideoPlayers = null;
 const previewEligibility = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
 let activePreview = null, youtubeApiPromise = null;
 const previewCache = new Map();
@@ -147,6 +156,117 @@ function pickSource(button, event) {
   return frame.querySelector(previewActive ? '.alternate' : 'img:not(.alternate)');
 }
 
+function caseVideoMarkup(key, poster, title) {
+  return `<div class="case-video ${key}"><img src="${poster}" alt="Кадр з відео ${title}" loading="eager" fetchpriority="high"><button class="play-video" type="button" aria-label="Відтворити відео ${title}"><svg class="play-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 15.5 33 24 20 32.5Z"/></svg></button></div>`;
+}
+
+function mountVideoEmbed(container, videoId, title) {
+  const frame = document.createElement('iframe');
+  frame.src = `https://www.youtube.com/embed/${videoId}?playsinline=1&autoplay=1`;
+  frame.title = `Відео: ${title}`;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  container.append(frame);
+}
+
+function prepareCaseVideos(project) {
+  if (!project.secondVideo) {
+    const button = casePage.querySelector('.play-video');
+    button.addEventListener('click', () => {
+      const container = button.parentElement;
+      container.replaceChildren();
+      mountVideoEmbed(container, project.videoId, project.title);
+    });
+    return;
+  }
+
+  const videos = [project, project.secondVideo];
+  const records = [...casePage.querySelectorAll('.case-video')].map((container, index) => ({
+    container,
+    button: container.querySelector('.play-video'),
+    videoId: videos[index].videoId,
+    title: `${project.title} ${index + 1}`
+  }));
+  const resetFallback = record => {
+    record.container.querySelector('iframe')?.remove();
+    record.button.style.visibility = '';
+    record.poster.style.visibility = '';
+  };
+  const pauseOthers = current => {
+    records.forEach(record => {
+      if (record === current) return;
+      if (record.ready) record.player.pauseVideo();
+      else if (!record.player) resetFallback(record);
+    });
+  };
+  let requested = null;
+  const playFallback = record => {
+    if (!record.container.isConnected || requested !== record) return;
+    pauseOthers(record);
+    record.button.style.visibility = 'hidden';
+    record.poster.style.visibility = 'hidden';
+    mountVideoEmbed(record.container, record.videoId, record.title);
+  };
+  const playPrepared = record => {
+    pauseOthers(record);
+    record.poster.style.visibility = 'hidden';
+    record.button.style.visibility = 'hidden';
+    const frame = record.player.getIframe();
+    frame.style.visibility = '';
+    frame.tabIndex = 0;
+    frame.focus({ preventScroll: true });
+    record.player.playVideo();
+  };
+
+  records.forEach(record => {
+    record.poster = record.container.querySelector('img');
+    record.button.addEventListener('click', () => {
+      requested = record;
+      if (record.failed) playFallback(record);
+      else if (record.ready) playPrepared(record);
+    });
+  });
+  const fail = record => {
+    record.failed = true;
+    record.ready = false;
+    record.player?.destroy();
+    record.player = null;
+    playFallback(record);
+  };
+  loadYouTubeApi().then(api => {
+    records.forEach(record => {
+      if (!record.container.isConnected) return;
+      const mount = document.createElement('span');
+      record.container.prepend(mount);
+      record.player = new api.Player(mount, {
+        videoId: record.videoId,
+        playerVars: { playsinline: 1, origin: location.origin },
+        events: {
+          onReady(event) {
+            if (!record.container.isConnected) { event.target.destroy(); return; }
+            record.ready = true;
+            const frame = event.target.getIframe();
+            frame.title = `Відео: ${record.title}`;
+            frame.tabIndex = -1;
+            frame.style.visibility = 'hidden';
+            if (requested === record) playPrepared(record);
+          },
+          onStateChange(event) {
+            if (!record.container.isConnected || event.data !== api.PlayerState.PLAYING) return;
+            requested = record;
+            pauseOthers(record);
+          },
+          onError() { fail(record); }
+        }
+      });
+      const frame = record.player.getIframe();
+      if (frame) frame.style.visibility = 'hidden';
+    });
+  }).catch(() => records.forEach(fail));
+  disposeCaseVideoPlayers = () => records.forEach(record => record.player?.destroy());
+}
+
 function renderCase(key, selectedCover) {
   const project = projects[key];
   const images = project.images ? [...project.images] : null;
@@ -155,12 +275,11 @@ function renderCase(key, selectedCover) {
     if (selected > 0) images.unshift(...images.splice(selected, 1));
   }
   const visual = project.videoId
-    ? `<div class="case-video ${key}"><img src="${project.poster}" alt="Кадр з відео ${project.title}" loading="eager" fetchpriority="high"><button class="play-video" type="button" aria-label="Відтворити відео ${project.title}"><svg class="play-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 15.5 33 24 20 32.5Z"/></svg></button></div>`
+    ? (project.secondVideo ? `<div class="case-video-pair">${caseVideoMarkup(key, project.poster, `${project.title} 1`)}${caseVideoMarkup(key, project.secondVideo.poster, `${project.title} 2`)}</div>` : caseVideoMarkup(key, project.poster, project.title))
     : `<img class="case-cover" src="${images[0][0]}" alt="${images[0][1]}" loading="eager" fetchpriority="high">`;
   const sequence = images ? `<div class="case-sequence">${(project.videoId ? images : images.slice(1)).map(([src, alt]) => `<figure><img src="${src}" alt="${alt}" loading="lazy"></figure>`).join('')}</div>` : '';
-  const keys = ['children', 'honey', 'perfume', 'soap', 'ring', 'salt'];
-  const currentIndex = keys.indexOf(key);
-  const nextKeys = [1, 2, 3].map(offset => keys[(currentIndex + offset) % keys.length]);
+  const currentIndex = projectKeys.indexOf(key);
+  const nextKeys = [1, 2, 3].map(offset => projectKeys[(currentIndex + offset) % projectKeys.length]);
   const related = nextKeys.map(nextKey => {
     const next = projects[nextKey];
     const cover = next.videoId ? next.poster : next.images[0][0];
@@ -168,16 +287,7 @@ function renderCase(key, selectedCover) {
   }).join('');
   casePage.innerHTML = `<div class="case-opening">${visual}<div class="case-intro"><h1>${project.title}</h1><span class="case-type">${project.type}</span>${project.description ? `<p>${project.description}</p>` : ''}</div></div>${sequence}<section class="case-end" aria-labelledby="related-title"><h2 id="related-title">Ще роботи</h2><div class="related-grid">${related}</div></section>`;
   sizeVideoPosters();
-  const play = casePage.querySelector('.play-video');
-  if (play) play.addEventListener('click', () => {
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube.com/embed/${project.videoId}?playsinline=1&autoplay=1`;
-    frame.title = `Відео: ${project.title}`;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    play.parentElement.replaceChildren(frame);
-  });
+  if (project.videoId) prepareCaseVideos(project);
   casePage.querySelectorAll('[data-related]').forEach(relatedButton => relatedButton.addEventListener('click', () => {
     const nextKey = relatedButton.dataset.related;
     const direct = Boolean(history.state?.direct);
@@ -243,6 +353,8 @@ function returnToOverview(animate = true) {
     animateBetween({ getBoundingClientRect: () => sourceRect }, target, targetImage.src, true);
   }
   opener.focus({ preventScroll: true });
+  disposeCaseVideoPlayers?.();
+  disposeCaseVideoPlayers = null;
   casePage.replaceChildren(); // Remove any YouTube iframe so playback cannot continue after exit.
   activeKey = null;
   schedulePreviewWarmup();
@@ -258,7 +370,7 @@ function closeCase() {
 
 document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', event => openCase(button.dataset.project, button, true, null, pickSource(button, event))));
 function caseKeyFromHash() {
-  return location.hash.match(/^#work-(children|soap|honey|perfume|ring|salt)$/)?.[1];
+  return projectKeys.find(key => location.hash === `#work-${key}`);
 }
 function syncCaseRoute() {
   const key = caseKeyFromHash();
@@ -371,7 +483,7 @@ function discardPreview(record) {
 function fitPreview(viewport, iframe, projectKey) {
   const box = viewport.getBoundingClientRect();
   if (!box.width || !box.height) return;
-  const aspect = { honey: 4 / 5, perfume: 9 / 16, ring: 16 / 9 }[projectKey];
+  const aspect = { honey: 4 / 5, perfume: 9 / 16, ugc: 9 / 16 }[projectKey] ?? 16 / 9;
   const videoHeight = Math.max(200, box.height, box.width / aspect) * 1.01;
   const videoWidth = Math.max(200, videoHeight * 16 / 9);
   Object.assign(iframe.style, { position:'absolute', width:`${videoWidth}px`, height:`${videoHeight}px`, left:'50%', top:'50%', transform:'translate(-50%, -50%)', border:'0', pointerEvents:'none' });
@@ -407,7 +519,7 @@ function preparePreview(button) {
   const record = { button, viewport, video:null, player:null, ready:false, loadTimeout:0, playTimeout:0, playAttempt:0 };
   previewCache.set(button, record);
   const key = button.dataset.project;
-  if (key === 'ring' || key === 'salt') {
+  if (projects[key].preview) {
     const video = document.createElement('video');
     record.video = video;
     video.muted = true;
@@ -421,12 +533,23 @@ function preparePreview(button) {
     video.setAttribute('playsinline', '');
     video.setAttribute('muted', '');
     video.addEventListener('playing', () => showPreview(record));
-    video.addEventListener('error', () => discardPreview(record));
+    video.addEventListener('error', () => {
+      if (previewCache.get(button) !== record) return;
+      record.video = null;
+      video.remove();
+      prepareYouTubePreview(record);
+    });
     viewport.append(video);
-    video.src = key === 'salt' ? 'assets/salt/preview.mp4' : 'assets/video/ring-preview.mp4';
+    video.src = projects[key].preview;
     video.load();
     return record;
   }
+  prepareYouTubePreview(record);
+  return record;
+}
+function prepareYouTubePreview(record) {
+  const { button, viewport } = record;
+  const key = button.dataset.project;
   record.loadTimeout = setTimeout(() => discardPreview(record), 15000);
   loadYouTubeApi().then(api => {
     if (previewCache.get(button) !== record || !button.isConnected) return;
@@ -467,7 +590,6 @@ function preparePreview(button) {
       }
     });
   }).catch(() => discardPreview(record));
-  return record;
 }
 function schedulePreview(button) {
   stopPreview();
