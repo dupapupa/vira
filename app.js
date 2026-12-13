@@ -1,42 +1,43 @@
+const english = document.documentElement.lang === 'en';
 const projects = {
-  ad: { title: 'Мармеладки', type: 'Відео', videoId: 'vcEyVGktaRg', poster: 'assets/new/ad.jpg', preview: 'assets/new/ad.mp4' },
-  cartoon1: { title: 'Мультфільм', type: 'Відео', videoId: 'LHlc2rBCS2k', poster: 'assets/new/cartoon1.jpg', preview: 'assets/new/cartoon1.mp4' },
-  ugc: { title: 'UGC-ролик', type: 'Відео', videoId: '9fo-S4pEG9w', poster: 'assets/new/ugc.jpg', preview: 'assets/new/ugc.mp4' },
-  ugc2: { title: 'UGC-ролик', type: 'Відео', videoId: 'uNJBEYdp1HQ', poster: 'assets/new/ugc2.jpg', preview: 'assets/new/ugc2.mp4' },
-  cartoon2: { title: 'Мультфільм', type: 'Відео', videoId: 'c4tm1awNhh0', poster: 'assets/new/cartoon2.jpg', preview: 'assets/new/cartoon2.mp4' },
+  ad: { title: (english ? 'Gummies' : 'Мармеладки'), type: (english ? 'Video' : 'Відео'), videoId: 'vcEyVGktaRg', poster: '/assets/new/ad.jpg', preview: '/assets/new/ad.mp4' },
+  cartoon1: { title: (english ? 'Animation' : 'Мультфільм'), type: (english ? 'Video' : 'Відео'), videoId: 'LHlc2rBCS2k', poster: '/assets/new/cartoon1.jpg', preview: '/assets/new/cartoon1.mp4' },
+  ugc: { title: (english ? 'UGC Video' : 'UGC-ролик'), type: (english ? 'Video' : 'Відео'), videoId: '9fo-S4pEG9w', poster: '/assets/new/ugc.jpg', preview: '/assets/new/ugc.mp4' },
+  ugc2: { title: (english ? 'UGC Video' : 'UGC-ролик'), type: (english ? 'Video' : 'Відео'), videoId: 'uNJBEYdp1HQ', poster: '/assets/new/ugc2.jpg', preview: '/assets/new/ugc2.mp4' },
+  cartoon2: { title: (english ? 'Animation' : 'Мультфільм'), type: (english ? 'Video' : 'Відео'), videoId: 'c4tm1awNhh0', poster: '/assets/new/cartoon2.jpg', preview: '/assets/new/cartoon2.mp4' },
   children: {
-    title: 'Дитячий одяг', type: 'Фотосерія',
-    description: 'Реальний одяг бренду, локації та світло створені AI. Серія замінює дорогу студійну й виїзну зйомку.',
+    title: (english ? 'Children’s Clothing' : 'Дитячий одяг'), type: (english ? 'Photo series' : 'Фотосерія'),
+    description: (english ? 'I used AI to create the settings and lighting around the brand’s actual garments, saving the cost of studio and location shoots.' : 'Реальний одяг бренду, локації та світло створені AI. Серія замінює дорогу студійну й виїзну зйомку.'),
     images: [
-      ['assets/02.jpg', 'Три дівчинки біжать лабіринтом з живоплоту в сукнях з оборками'],
-      ['assets/01.jpg', 'Дівчинка на ринку з персиками у білій сукні з вишивкою'],
-      ['assets/03.jpg', 'Діти біжать пляжем у смугастих майках і яскравих шортах'],
-      ['assets/04.jpg', 'Дівчинка за столиком біля моря в смугастому комбінезоні']
+      ['/assets/02.jpg', (english ? 'Three girls in ruffled dresses running through a hedge maze' : 'Три дівчинки біжать лабіринтом з живоплоту в сукнях з оборками')],
+      ['/assets/01.jpg', (english ? 'A girl in a white embroidered dress at a peach stall' : 'Дівчинка на ринку з персиками у білій сукні з вишивкою')],
+      ['/assets/03.jpg', (english ? 'Children in striped tops and bright shorts running along a beach' : 'Діти біжать пляжем у смугастих майках і яскравих шортах')],
+      ['/assets/04.jpg', (english ? 'A girl in striped overalls at a seaside table' : 'Дівчинка за столиком біля моря в смугастому комбінезоні')]
     ]
   },
   soap: {
-    title: 'Марсельське мило', type: 'Фотосерія',
-    description: 'Серія для марсельського мила з оливкової олії: студійні кадри з піною, ванна кімната, оливки й оливковий гай. Написи та фактура мила збережені.',
+    title: (english ? 'Marseille Soap' : 'Марсельське мило'), type: (english ? 'Photo series' : 'Фотосерія'),
+    description: (english ? 'This series features olive oil soap in a studio, a bathroom and an olive grove. I kept the lettering and texture of each bar intact.' : 'Серія для марсельського мила з оливкової олії: студійні кадри з піною, ванна кімната, оливки й оливковий гай. Написи та фактура мила збережені.'),
     images: [
-      ['assets/06.jpg', 'Два бруски мила на камені в оливковому гаю'],
-      ['assets/05.jpg', 'Брусок марсельського мила в піні, вигляд зверху, у золотому світлі'],
-      ['assets/07.jpg', 'Брусок мила в керамічній мисці з оливками'],
-      ['assets/08.jpg', 'Брусок мила з піною на краю раковини у ванній']
+      ['/assets/06.jpg', (english ? 'Two bars of soap on a stone in an olive grove' : 'Два бруски мила на камені в оливковому гаю')],
+      ['/assets/05.jpg', (english ? 'Overhead view of Marseille soap covered in lather in golden light' : 'Брусок марсельського мила в піні, вигляд зверху, у золотому світлі')],
+      ['/assets/07.jpg', (english ? 'A bar of soap in a ceramic bowl with olives' : 'Брусок мила в керамічній мисці з оливками')],
+      ['/assets/08.jpg', (english ? 'A lathered bar of soap on the edge of a bathroom sink' : 'Брусок мила з піною на краю раковини у ванній')]
     ]
   },
-  honey: { title: 'Мед', type: 'Відео', url: 'https://www.youtube.com/shorts/NQm1UjOMLPU', videoId: 'NQm1UjOMLPU', poster: 'assets/video/honey.jpg' },
-  perfume: { title: 'Парфуми', type: 'Відео', url: 'https://www.youtube.com/shorts/EY9Uh9TL-yc', videoId: 'EY9Uh9TL-yc', poster: 'assets/video/perfume.jpg' },
-  ring: { title: 'Каблучка', type: 'Відео', url: 'https://www.youtube.com/watch?v=LicrXfWqsl0', videoId: 'LicrXfWqsl0', poster: 'assets/video/ring.jpg', preview: 'assets/video/ring-preview.mp4' },
+  honey: { title: (english ? 'Honey' : 'Мед'), type: (english ? 'Video' : 'Відео'), url: 'https://www.youtube.com/shorts/NQm1UjOMLPU', videoId: 'NQm1UjOMLPU', poster: '/assets/video/honey.jpg' },
+  perfume: { title: (english ? 'Perfume' : 'Парфуми'), type: (english ? 'Video' : 'Відео'), url: 'https://www.youtube.com/shorts/EY9Uh9TL-yc', videoId: 'EY9Uh9TL-yc', poster: '/assets/video/perfume.jpg' },
+  ring: { title: (english ? 'Ring' : 'Каблучка'), type: (english ? 'Video' : 'Відео'), url: 'https://www.youtube.com/watch?v=LicrXfWqsl0', videoId: 'LicrXfWqsl0', poster: '/assets/video/ring.jpg', preview: '/assets/video/ring-preview.mp4' },
   salt: {
-    title: 'Сіль для ванни', type: 'Відео та фото',
-    description: 'Відео та фото солі для ванни з лаймом у теплому світлі.',
-    videoId: '2vBP3x2Ds3k', poster: 'assets/salt/frame-0.jpg', preview: 'assets/salt/preview.mp4',
+    title: (english ? 'Bath Salts' : 'Сіль для ванни'), type: (english ? 'Video & photos' : 'Відео та фото'),
+    description: (english ? 'A video and photo series featuring lime bath salts in warm light.' : 'Відео та фото солі для ванни з лаймом у теплому світлі.'),
+    videoId: '2vBP3x2Ds3k', poster: '/assets/salt/frame-0.jpg', preview: '/assets/salt/preview.mp4',
     images: [
-      ['assets/salt/hero.jpg', 'Сіль для ванни поруч із лаймом'],
-      ['assets/salt/close.jpg', 'Сіль для ванни крупним планом'],
-      ['assets/salt/spilled.jpg', 'Відкрита банка та розсипана сіль'],
-      ['assets/salt/ritual.jpg', 'Ложка солі над ванною'],
-      ['assets/salt/fifth.jpg', 'Жінка сипле сіль біля ванни']
+      ['/assets/salt/hero.jpg', (english ? 'Bath salts beside a lime' : 'Сіль для ванни поруч із лаймом')],
+      ['/assets/salt/close.jpg', (english ? 'Close-up of bath salts' : 'Сіль для ванни крупним планом')],
+      ['/assets/salt/spilled.jpg', (english ? 'An open jar with scattered bath salts' : 'Відкрита банка та розсипана сіль')],
+      ['/assets/salt/ritual.jpg', (english ? 'A spoonful of bath salts above a bathtub' : 'Ложка солі над ванною')],
+      ['/assets/salt/fifth.jpg', (english ? 'A woman pouring bath salts beside a bathtub' : 'Жінка сипле сіль біля ванни')]
     ]
   }
 };
@@ -53,7 +54,7 @@ function syncDockMode(isCase) {
   dockBack.disabled = !isCase;
   dockBack.tabIndex = isCase ? 0 : -1;
   dockBack.setAttribute('aria-hidden', String(!isCase));
-  dock.setAttribute('aria-label', isCase ? 'Повернення до робіт' : 'Основна навігація');
+  dock.setAttribute('aria-label', isCase ? (english ? 'Back to work' : 'Повернення до робіт') : (english ? 'Main navigation' : 'Основна навігація'));
 }
 const measureDock = () => dock.style.setProperty('--menu-width', `${dockMenu.offsetWidth + 8}px`);
 new ResizeObserver(measureDock).observe(dockMenu);
@@ -154,13 +155,13 @@ function pickSource(button, event) {
 }
 
 function caseVideoMarkup(key, poster, title) {
-  return `<div class="case-video ${key}"><img src="${poster}" alt="Кадр з відео ${title}" loading="eager" fetchpriority="high"><button class="play-video" type="button" aria-label="Відтворити відео ${title}"><svg class="play-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 15.5 33 24 20 32.5Z"/></svg></button></div>`;
+  return `<div class="case-video ${key}"><img src="${poster}" alt="${english ? `Still from ${title}` : `Кадр з відео ${title}`}" loading="eager" fetchpriority="high"><button class="play-video" type="button" aria-label="${english ? `Play ${title}` : `Відтворити відео ${title}`}"><svg class="play-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 15.5 33 24 20 32.5Z"/></svg></button></div>`;
 }
 
 function mountVideoEmbed(container, videoId, title) {
   const frame = document.createElement('iframe');
   frame.src = `https://www.youtube.com/embed/${videoId}?playsinline=1&autoplay=1`;
-  frame.title = `Відео: ${title}`;
+  frame.title = `${english ? `Video: ${title}` : `Відео: ${title}`}`;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -185,7 +186,7 @@ function renderCase(key, selectedCover) {
     const cover = next.videoId ? next.poster : next.images[0][0];
     return `<button class="related-project related-${nextKey}" type="button" data-related="${nextKey}"><span class="related-media"><span class="related-image"><img src="${cover}" alt="" loading="lazy"></span></span><span class="related-copy"><strong>${next.title}</strong><small>${next.type}</small></span><span class="related-arrow" aria-hidden="true">↗</span></button>`;
   }).join('');
-  casePage.innerHTML = `<div class="case-opening">${visual}<div class="case-intro"><h1>${project.title}</h1><span class="case-type">${project.type}</span>${project.description ? `<p>${project.description}</p>` : ''}</div></div>${sequence}<section class="case-end" aria-labelledby="related-title"><h2 id="related-title">Ще роботи</h2><div class="related-grid">${related}</div></section>`;
+  casePage.innerHTML = `<div class="case-opening">${visual}<div class="case-intro"><h1>${project.title}</h1><span class="case-type">${project.type}</span>${project.description ? `<p>${project.description}</p>` : ''}</div></div>${sequence}<section class="case-end" aria-labelledby="related-title"><h2 id="related-title">${english ? 'More work' : 'Ще роботи'}</h2><div class="related-grid">${related}</div></section>`;
   sizeVideoPosters();
   const play = casePage.querySelector('.play-video');
   if (play) play.addEventListener('click', () => {
@@ -556,10 +557,10 @@ copyButtons.forEach(button => button.addEventListener('click', async () => {
     await navigator.clipboard.writeText(button.dataset.copy);
     if (request !== copyRequestId) return;
     button.classList.add('is-copied');
-    contactStatus.textContent = 'Скопійовано';
+    contactStatus.textContent = (english ? 'Copied' : 'Скопійовано');
   } catch (_) {
     if (request !== copyRequestId) return;
-    contactStatus.textContent = 'Не вдалося скопіювати. Виділіть текст вручну.';
+    contactStatus.textContent = (english ? 'Couldn’t copy. Select the text manually.' : 'Не вдалося скопіювати. Виділіть текст вручну.');
   }
   copyResetTimer = setTimeout(() => { button.classList.remove('is-copied'); contactStatus.textContent = ''; }, 3000);
 }));

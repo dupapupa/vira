@@ -497,3 +497,8 @@ body.case-open .dock-back{opacity:1;transform:translateX(0) scale(1);visibility:
 }
 
 .featured-projects .project:is(.ugc,.ugc2) :is(.video-cover > img,.video-preview video){object-fit:cover;object-position:50% 50%}
+
+.languages{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.4;letter-spacing:normal}
+.languages a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
+.languages a[aria-current]{color:inherit;font-weight:600}
+.languages span{opacity:.35}
