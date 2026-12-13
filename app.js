@@ -318,14 +318,14 @@ if (initialKey) {
   openCase(initialKey, null, false);
 }
 
-const sections = ['work', 'about', 'contact'].map(id => document.getElementById(id));
 const dockLinks = [...document.querySelectorAll('.dock a')];
+const sections = dockLinks.map(link => document.getElementById(link.hash.slice(1)));
 const updateDock = () => {
   let active = 'work';
   if (!activeKey) {
     for (const section of sections) if (section.getBoundingClientRect().top <= innerHeight * .45) active = section.id;
-    // The compact contact section can end before its top reaches the usual threshold.
-    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) active = 'contact';
+    // The last section can end before its top reaches the usual threshold.
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) active = sections[sections.length - 1].id;
   }
   dockLinks.forEach(link => {
     const selected = link.getAttribute('href') === `#${active}`;
