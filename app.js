@@ -1,5 +1,21 @@
 const english = document.documentElement.lang === 'en';
 const projects = {
+  sport: {
+    title: (english ? 'Sports Drink' : 'Спортивний напій'),
+    type: (english ? 'Video' : 'Відео'),
+    description: (english ? 'An AI UGC ad for a sports drink brand, combining natural post-workout delivery with bottle close-ups and intact label lettering.' : 'AI UGC-ролик для бренду спортивного напою: жива подача після тренування, великі плани пляшки та збережена етикетка.'),
+    videoId: 'a7AZtIxDLdQ',
+    poster: '/assets/new/sport.jpg',
+    preview: '/assets/new/sport.mp4'
+  },
+  cosmetics: {
+    title: (english ? 'Setting Spray' : 'Спрей для макіяжу'),
+    type: (english ? 'Video' : 'Відео'),
+    description: (english ? 'An AI UGC video for a cosmetics brand featuring natural on-camera delivery, spray application, and intact bottle packaging.' : 'AI UGC-ролик для косметичного бренду: реалістична подача продукту в кадрі, нанесення спрею та збережений дизайн флакона.'),
+    videoId: '0vDgBrrRkEE',
+    poster: '/assets/new/cosmetics.jpg',
+    preview: '/assets/new/cosmetics.mp4'
+  },
   ad: { title: (english ? 'Gummies' : 'Мармеладки'), type: (english ? 'Video' : 'Відео'), videoId: 'vcEyVGktaRg', poster: '/assets/new/ad.jpg', preview: '/assets/new/ad.mp4' },
   cartoon1: { title: (english ? 'Animation' : 'Мультфільм'), type: (english ? 'Video' : 'Відео'), videoId: 'LHlc2rBCS2k', poster: '/assets/new/cartoon1.jpg', preview: '/assets/new/cartoon1.mp4' },
   ugc: { title: (english ? 'UGC Video' : 'UGC-ролик'), type: (english ? 'Video' : 'Відео'), videoId: '9fo-S4pEG9w', poster: '/assets/new/ugc.jpg', preview: '/assets/new/ugc.mp4' },
@@ -387,7 +403,7 @@ function discardPreview(record) {
 function fitPreview(viewport, iframe, projectKey) {
   const box = viewport.getBoundingClientRect();
   if (!box.width || !box.height) return;
-  const aspect = { honey: 4 / 5, perfume: 9 / 16, ugc: 9 / 16, ugc2: 9 / 16 }[projectKey] ?? 16 / 9;
+  const aspect = { honey: 4 / 5, perfume: 9 / 16, sport: 9 / 16, cosmetics: 9 / 16, ugc: 9 / 16, ugc2: 9 / 16 }[projectKey] ?? 16 / 9;
   const videoHeight = Math.max(200, box.height, box.width / aspect) * 1.01;
   const videoWidth = Math.max(200, videoHeight * 16 / 9);
   Object.assign(iframe.style, { position:'absolute', width:`${videoWidth}px`, height:`${videoHeight}px`, left:'50%', top:'50%', transform:'translate(-50%, -50%)', border:'0', pointerEvents:'none' });

@@ -440,7 +440,7 @@ body.case-open .dock{display:none}
 @media(max-width:1023px){.case-intro h1{margin-bottom:10px}.case-type + p{margin-top:16px}}
 @media(min-width:1024px){
  .case-opening:has(> .case-video){padding-top:48px}
- .case-opening:has(> .case-video:is(.honey,.perfume,.salt,.ugc,.ugc2)){
+ .case-opening:has(> .case-video:is(.honey,.perfume,.salt,.sport,.cosmetics,.ugc,.ugc2)){
   --narrow-video-aspect:.5625;
   grid-template-columns:minmax(0,min(100%,calc(var(--opening-media-height) * var(--narrow-video-aspect)))) minmax(0,620px);
   gap:clamp(40px,5vw,72px)
@@ -476,27 +476,29 @@ body.case-open .dock-back{opacity:1;transform:translateX(0) scale(1);visibility:
 :root{--portrait-card-height:clamp(380px,48vh,460px)}
 .featured-projects{
  display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-columns:repeat(12,minmax(0,1fr));
  align-items:start;
  gap:clamp(18px,1.5vw,24px);
  margin-bottom:clamp(18px,1.5vw,24px);
 }
-.featured-projects .project{grid-column:span 2;aspect-ratio:16/9}
-.featured-projects .project:is(.ugc,.ugc2){grid-column:span 1;aspect-ratio:auto;height:var(--portrait-card-height)}
+.featured-projects .project{grid-column:span 4;aspect-ratio:16/9}
+.featured-projects .project:is(.sport,.cosmetics,.ugc,.ugc2){grid-column:span 3;aspect-ratio:auto;height:var(--portrait-card-height)}
 .featured-projects .video-cover{background:#171816}
 .case-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.case-video:is(.ugc,.ugc2){--video-aspect:.5625;aspect-ratio:9/16}
+.case-video:is(.sport,.cosmetics,.ugc,.ugc2){--video-aspect:.5625;aspect-ratio:9/16}
 @media(max-width:1023px){
  .featured-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;margin-bottom:28px}
- .featured-projects .project,.featured-projects .project:is(.ugc,.ugc2){aspect-ratio:auto;height:auto}
+ .featured-projects .project{grid-column:span 2;aspect-ratio:auto;height:auto}
+ .featured-projects .project:is(.sport,.cosmetics,.ugc,.ugc2){grid-column:span 1;aspect-ratio:auto;height:auto}
  .featured-projects .project.video .video-cover{aspect-ratio:16/9}
- .featured-projects .project:is(.ugc,.ugc2) .video-cover{aspect-ratio:4/5}
+ .featured-projects .project:is(.sport,.cosmetics,.ugc,.ugc2) .video-cover{aspect-ratio:4/5}
 }
 @media(max-width:599px){
  .featured-projects{gap:26px 12px;margin-bottom:26px}
 }
 
-.featured-projects .project:is(.ugc,.ugc2) :is(.video-cover > img,.video-preview video){object-fit:cover;object-position:50% 50%}
+.featured-projects .project:is(.sport,.cosmetics,.ugc,.ugc2) :is(.video-cover > img,.video-preview video){object-fit:cover;object-position:50% 50%}
+.featured-projects .project.sport :is(.video-cover > img,.video-preview video),.related-sport .related-media img{object-position:50% 25%}
 
 .languages{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.4;letter-spacing:normal}
 .languages a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
